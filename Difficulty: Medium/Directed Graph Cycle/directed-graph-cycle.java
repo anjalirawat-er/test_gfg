@@ -1,40 +1,36 @@
+import java.util.*;
+
 class Solution {
-    public boolean isCyclic(int V, int[][] edges) {
-        // code here
-        int count = 0;
-        ArrayList<ArrayList<Integer>> adj = new ArrayList<>();
-        Queue<Integer> q = new LinkedList<>();
-        int[] inDegree = new int[V];
-        
-        Arrays.fill(inDegree,0);
-        for(int i=0;i<V;i++){
-            adj.add(new ArrayList<>());
-        }
-        for(int i=0;i<edges.length;i++){
-            int u = edges[i][0];
-            int v = edges[i][1];
-            adj.get(u).add(v);
-            inDegree[v]++;
-        }
-        for(int i=0;i<V;i++){
-            if(inDegree[i]==0){
-                q.offer(i);
-                count++;
-            }
-        }    
-        while(!q.isEmpty()){
-            int node = q.poll();
-            for(int j=0;j<adj.get(node).size();j++){
-                inDegree[adj.get(node).get(j)]--;
-                if(inDegree[adj.get(node).get(j)]==0){
-                    q.offer(adj.get(node).get(j));
-                    count++;
+    public boolean isCyclic(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
+        boolean[] visited = new boolean[V];
+        boolean[] pathVisited = new boolean[V];
+        for (int i = 0; i < V; i++) {
+            if (!visited[i]) {
+                if (dfs(i, adj, visited, pathVisited)) {
+                    return true;
                 }
             }
         }
-        if(count!=V){
-            return true;
+        return false;
+    }
+    private boolean dfs(int node,
+                        ArrayList<ArrayList<Integer>> adj,
+                        boolean[] visited,
+                        boolean[] pathVisited) {
+        visited[node] = true;
+        pathVisited[node] = true;
+        for (int neighbor : adj.get(node)) {
+            if (!visited[neighbor]) {
+                if (dfs(neighbor, adj, visited, pathVisited)) {
+                    return true;
+                }
+            }
+            else if (pathVisited[neighbor]) {
+                return true;
+            }
         }
+        pathVisited[node] = false;
         return false;
     }
 }
